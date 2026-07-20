@@ -2,16 +2,39 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Support both the canonical Supabase name and the legacy Lovable-generated name
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL;
+
+const SUPABASE_ANON_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+if (!SUPABASE_URL) {
+  throw new Error(
+    "[supabase/client] VITE_SUPABASE_URL is not defined. " +
+    "Add it to your .env file as: VITE_SUPABASE_URL=https://<project-ref>.supabase.co"
+  );
+}
+if (!SUPABASE_ANON_KEY) {
+  throw new Error(
+    "[supabase/client] Neither VITE_SUPABASE_ANON_KEY nor VITE_SUPABASE_PUBLISHABLE_KEY is defined. " +
+    "Add VITE_SUPABASE_ANON_KEY to your .env file."
+  );
+}
+
+console.log(
+  "[supabase/client] Connecting to:", SUPABASE_URL,
+  "| key prefix:", SUPABASE_ANON_KEY.slice(0, 20) + "..."
+);
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     storage: localStorage,
     persistSession: true,
     autoRefreshToken: true,
-  }
+  },
 });
